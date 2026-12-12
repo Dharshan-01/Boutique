@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Account | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    {% include "_navbar.html" %}
+
+    <div style="max-width:1180px; margin:36px auto 0; padding:0 5%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+            <span style="font-size:0.76rem; letter-spacing:2px; text-transform:uppercase; color:var(--secondary); font-weight:600;">Customer Profile</span>
+            <h1 style="font-size:2.3rem;">Hello, {{ customer.name }}</h1>
+            <p style="color:var(--text-muted); font-size:0.92rem;">{{ customer.email }}{% if customer.phone %} · {{ customer.phone }}{% endif %}</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="{{ base_path }}/shop" class="btn alt sm">Continue Shopping</a>
+            <a href="{{ base_path }}/logout" class="btn sm">Sign Out</a>
+        </div>
+    </div>
+
+    <div class="account-grid">
+        <div class="panel-card">
+            <h2 style="font-size:1.65rem; margin-bottom:18px;">Order History</h2>
+            {% for order in orders %}
+            <div style="border:1px solid var(--border-color); border-radius:12px; padding:16px; margin-bottom:14px; background:var(--bg-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <strong>Order #{{ order.id }}</strong>
+                    <span style="padding:4px 12px; border-radius:999px; font-size:0.75rem; font-weight:600; background:var(--surface); border:1px solid var(--secondary); color:var(--primary);">
+                        {{ order.normalized_status }}
+                    </span>
+                </div>
+                <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+                    Payment: {{ order.payment_method }}
+                    {% if order.coupon_code %} · Coupon: <strong>{{ order.coupon_code }}</strong>{% endif %}
+                </div>
+                {% for item in order.items_list %}
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; padding:6px 0; border-top:1px dashed var(--border-color);">
+                    <div>
+                        <strong>{{ item.name }}</strong> ({{ item.size }})
+                        <div style="font-size:0.8rem; color:var(--text-muted);">{{ item.notes }}</div>
+                    </div>
+                    <strong>{{ currency }}{{ "%.0f"|format(item.price or 0) }}</strong>
+                </div>
+                {% endfor %}
+                <div style="display:flex; justify-content:space-between; padding-top:10px; margin-top:8px; border-top:1px solid var(--border-color); font-weight:600; color:var(--primary);">
+                    <span>Total Paid</span>
+                    <span>{{ currency }}{{ "%.2f"|format(order.total_price) }}</span>
+                </div>
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);">You haven't placed any orders yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="panel-card">
+            <h2 style="font-size:1.65rem; margin-bottom:12px;">Saved Tailoring Measurements</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:18px;">Save your measurements once and apply them on any product page.</p>
+
+            {% for mp in profiles %}
+            <div style="border:1px solid var(--border-color); border-radius:12px; padding:14px; margin-bottom:12px; background:var(--bg-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="color:var(--primary);">{{ mp.profile_name }}</strong>
+                    <form method="post" action="{{ base_path }}/account/measurements/delete/{{ mp.id }}">
+                        <button type="submit" style="background:none; border:none; color:#9B1C1C; cursor:pointer; font-size:0.8rem;">Delete</button>
+                    </form>
+                </div>
+                <div style="font-size:0.84rem; color:var(--text-main); margin-top:6px;">
+                    Bust: {{ mp.bust or '—' }}" · Waist: {{ mp.waist or '—' }}" · Hips: {{ mp.hips or '—' }}" · Length: {{ mp.length or '—' }}"
+                </div>
+                {% if mp.notes %}
+                <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">{{ mp.notes }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <form method="post" action="{{ base_path }}/account/measurements/add" style="margin-top:18px; border-top:1px solid var(--border-color); padding-top:16px;">
+                <h3 style="font-size:1.25rem; margin-bottom:12px;">Add Measurement Profile</h3>
+                <div class="form-group">
+                    <label>Profile Name</label>
+                    <input type="text" name="profile_name" required placeholder="e.g. Festive Kurta Fit">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div class="form-group"><label>Bust (in)</label><input type="number" step="0.1" name="bust" placeholder="36"></div>
+                    <div class="form-group"><label>Waist (in)</label><input type="number" step="0.1" name="waist" placeholder="30"></div>
+                    <div class="form-group"><label>Hips (in)</label><input type="number" step="0.1" name="hips" placeholder="39"></div>
+                    <div class="form-group"><label>Length (in)</label><input type="number" step="0.1" name="length" placeholder="46"></div>
+                </div>
+                <div class="form-group">
+                    <label>Tailoring Notes</label>
+                    <textarea name="notes" rows="2" placeholder="Sleeve length, neckline, fit preferences..."></textarea>
+                </div>
+                <button type="submit" class="btn sm" style="width:100%;">Save Measurements</button>
+            </form>
+        </div>
+    </div>
+
+    {% include "_footer_and_modals.html" %}
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Checkout | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body class="checkout-page">
+    {% include "_navbar.html" %}
+
+    <div class="checkout-wrapper">
+        <div class="checkout-form-section animate-up">
+            <h2>Delivery Details</h2>
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="cust-name">Full Name</label>
+                    <input type="text" id="cust-name" value="{{ customer.name if customer else '' }}" placeholder="Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label for="cust-email">Email Address</label>
+                    <input type="email" id="cust-email" value="{{ customer.email if customer else '' }}" placeholder="Email for order updates">
+                </div>
+                <div class="form-group">
+                    <label for="cust-phone">Phone / WhatsApp Number</label>
+                    <input type="text" id="cust-phone" value="{{ customer.phone or '' if customer else '' }}" placeholder="Phone Number" required>
+                </div>
+                <div class="form-group">
+                    <label for="cust-address">Complete Delivery Address</label>
+                    <textarea id="cust-address" placeholder="Street, apartment, city, pincode..." rows="4" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-method">Payment Preference</label>
+                    <select id="payment-method">
+                        <option value="Online Payment">Online Payment / UPI Link</option>
+                        <option value="Cash on Delivery">Cash on Delivery</option>
+                        <option value="Boutique Pickup">In-Store Pickup & Pay</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Complete Order</button>
+            </form>
+        </div>
+
+        <div class="order-summary-section animate-up" style="transition-delay: 0.15s;">
+            <h2 style="margin-bottom: 20px; font-size: 1.6rem;">Order Summary</h2>
+            <div id="checkout-items" style="margin-bottom: 20px;"></div>
+
+            <div style="margin-bottom: 20px; padding: 14px; background: var(--bg-color); border-radius: 12px; border: 1px solid var(--border-color);">
+                <label for="coupon-code" style="display:block; font-size:0.82rem; font-weight:600; color:var(--primary); margin-bottom:8px;">Promo / Coupon Code</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="coupon-code" placeholder="e.g. WELCOME10" style="flex:1; padding:10px 12px; border:1px solid var(--border-color); border-radius:8px; background:var(--surface);">
+                    <button type="button" class="btn sm alt" onclick="applyCouponCode()">Apply</button>
+                </div>
+                <div id="coupon-message" style="font-size:0.8rem; margin-top:6px;"></div>
+            </div>
+
+            <div class="summary-item">
+                <span>Subtotal</span>
+                <span id="subtotal">{{ currency }}0</span>
+            </div>
+            <div class="summary-item" id="discount-row" style="display:none; color:#1F7A4C;">
+                <span>Coupon Discount</span>
+                <span id="discount-amount">-{{ currency }}0</span>
+            </div>
+            <div class="summary-item">
+                <span>Shipping</span>
+                <span id="delivery">{{ currency }}{{ "%.0f"|format(boutique.shipping_fee or 0) }}</span>
+            </div>
+            {% if boutique.free_shipping_threshold and boutique.free_shipping_threshold > 0 %}
+            <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">
+                Complimentary shipping on orders above {{ currency }}{{ "%.0f"|format(boutique.free_shipping_threshold) }}.
+            </p>
+            {% endif %}
+            <div class="summary-total">
+                <span>Total</span>
+                <span id="final-total">{{ currency }}0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="order-success-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: var(--primary);">Order Confirmed</h2>
+            <p id="order-success-msg" style="color: var(--text-muted); margin-bottom: 26px;"></p>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                {% if customer %}
+                <a class="btn alt sm" href="{{ base_path }}/account">View Order History</a>
+                {% endif %}
+                <button class="btn sm" onclick="window.location.href='{{ base_path or '/' }}'">Return to Shop</button>
+            </div>
+        </div>
+    </div>
+
+    {% include "_footer_and_modals.html" %}
+    <script>
+        document.addEventListener('DOMContentLoaded', initCheckout);
+    </script>
+</body>
+</html>

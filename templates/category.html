@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ category_name }} | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    {% include "_navbar.html" %}
+
+    <section>
+        <div class="section-title animate-up">
+            <h2>{{ category_name }}</h2>
+            <p>Explore our curated {{ category_name }} collection</p>
+        </div>
+
+        <form method="get" action="{{ base_path }}/category/{{ category_name | urlencode }}" class="filter-bar">
+            <div class="filter-pills">
+                <a href="{{ base_path }}/shop" class="filter-pill">All Categories</a>
+                {% for cat in categories %}
+                <a href="{{ base_path }}/category/{{ cat.name | urlencode }}"
+                   class="filter-pill {% if cat.name == category_name %}active{% endif %}">{{ cat.name }}</a>
+                {% endfor %}
+            </div>
+            <div class="filter-controls">
+                <input type="text" name="q" value="{{ q }}" placeholder="Filter in {{ category_name }}...">
+                <select name="sort" onchange="this.form.submit()">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+                <label style="display:flex; align-items:center; gap:6px; font-size:0.84rem; cursor:pointer;">
+                    <input type="checkbox" name="in_stock" value="1" {% if in_stock == '1' %}checked{% endif %} onchange="this.form.submit()"> In Stock
+                </label>
+                <button type="submit" class="btn sm">Apply</button>
+            </div>
+        </form>
+
+        <div class="grid-container">
+            {% for product in products %}
+            <a href="{{ base_path }}/product/{{ product.id }}" class="product-card animate-up" style="transition-delay: {{ loop.index0 * 0.06 }}s;">
+                <div class="product-image-wrapper">
+                    <div class="badge-stack">
+                        {% if product.is_featured %}<span class="card-badge featured">Featured</span>{% endif %}
+                        {% if product.is_new_arrival %}<span class="card-badge new">New</span>{% endif %}
+                    </div>
+                    {% if product.in_stock <= 0 %}
+                    <span class="card-badge sold-out badge-stack">Sold Out</span>
+                    {% endif %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <div class="product-overlay">
+                        <span class="btn alt sm">Quick View</span>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p class="product-price">{{ currency }}{{ "%.0f"|format(product.price) }}</p>
+                </div>
+            </a>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 0;">
+                <p style="color: var(--text-muted); font-size: 1.05rem;">No items match your current filter in this collection.</p>
+                <br>
+                <a href="{{ base_path }}/shop" class="btn alt sm">Browse All Collections</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% include "_footer_and_modals.html" %}
+</body>
+</html>

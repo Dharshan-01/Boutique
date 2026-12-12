@@ -1,0 +1,77 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div style="text-align:left;">
+            <strong style="font-family:var(--font-heading); font-size:1.35rem; color:var(--secondary);">{{ boutique.name }}</strong>
+            {% if boutique.tagline %}
+            <div style="font-size:0.84rem; opacity:0.85;">{{ boutique.tagline }}</div>
+            {% endif %}
+            {% if boutique.store_address %}
+            <div style="font-size:0.78rem; opacity:0.72; margin-top:4px;">{{ boutique.store_address }}</div>
+            {% endif %}
+        </div>
+        <div class="footer-socials">
+            {% if boutique.instagram_url %}<a href="{{ boutique.instagram_url }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+            {% if boutique.facebook_url %}<a href="{{ boutique.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+            {% if boutique.pinterest_url %}<a href="{{ boutique.pinterest_url }}" target="_blank" rel="noopener">Pinterest</a>{% endif %}
+            <a href="{{ base_path }}/admin" style="opacity:0.75;">Store Admin</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Elastic Cart Sidebar -->
+<div id="cart-overlay" class="cart-overlay" onclick="toggleCart()"></div>
+<div id="cart-sidebar" class="sidebar">
+    <div class="sidebar-header">
+        <h2>Your Bag</h2>
+        <span class="close-btn" onclick="toggleCart()">&times;</span>
+    </div>
+    <div id="cart-items-list" class="cart-items-list"></div>
+    <div class="sidebar-footer">
+        <div class="total-row">
+            <span>Subtotal</span>
+            <span id="cart-total">{{ currency }}0</span>
+        </div>
+        <button class="checkout-btn" onclick="goToCheckout()">Proceed to Checkout</button>
+    </div>
+</div>
+
+<!-- Size Chart Modal -->
+<div id="size-chart-modal" class="modal" onclick="if(event.target===this) toggleSizeChart(false)">
+    <div class="modal-content" style="max-width: 640px;">
+        <h2>Size Guide</h2>
+        <img src="{{ size_chart_url }}" alt="Size Chart"
+             style="width: 100%; border-radius: 10px; margin-top: 10px;"
+             onerror="this.style.display='none'; document.getElementById('fallback-size-table').style.display='table';">
+        <table id="fallback-size-table" style="display:none; width: 100%; border-collapse: collapse; text-align: center; margin-top: 16px;">
+            <tr style="border-bottom: 1px solid var(--border-color);"><th style="padding: 10px;">Size</th><th>Bust</th><th>Waist</th><th>Hips</th></tr>
+            <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 10px;">XS</td><td>32"</td><td>26"</td><td>35"</td></tr>
+            <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 10px;">S</td><td>34"</td><td>28"</td><td>37"</td></tr>
+            <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 10px;">M</td><td>36"</td><td>30"</td><td>39"</td></tr>
+            <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 10px;">L</td><td>38"</td><td>32"</td><td>41"</td></tr>
+            <tr style="border-bottom: 1px solid var(--border-color);"><td style="padding: 10px;">XL</td><td>40"</td><td>34"</td><td>43"</td></tr>
+            <tr><td style="padding: 10px;">XXL</td><td>42"</td><td>36"</td><td>45"</td></tr>
+        </table>
+        <button class="btn" onclick="toggleSizeChart(false)" style="margin-top: 22px; width: 100%;">Close</button>
+    </div>
+</div>
+
+<!-- Store Policy / Info Modal -->
+<div id="info-policy-modal" class="modal" onclick="if(event.target===this) closeInfoModal()">
+    <div class="modal-content" style="max-width: 540px; text-align:left;">
+        <h2 id="info-modal-title" style="text-align:center;">Policy</h2>
+        <p id="info-modal-body" style="color:var(--text-main); line-height:1.75; white-space:pre-line; margin: 16px 0 24px;"></p>
+        <button class="btn" onclick="closeInfoModal()" style="width: 100%;">Close</button>
+    </div>
+</div>
+
+<!-- Floating Action Stack -->
+<div class="fab-stack">
+    {% if boutique.whatsapp_number %}
+    <a class="fab-btn whatsapp"
+       href="https://wa.me/{{ boutique.whatsapp_number }}?text={{ ('Hello ' ~ boutique.name ~ ', I would like assistance with an outfit.') | urlencode }}"
+       target="_blank" rel="noopener" title="Chat on WhatsApp">WA</a>
+    {% endif %}
+    <button id="size-chart-fab" class="fab-btn" onclick="toggleSizeChart(true)" title="View Size Chart">📏</button>
+</div>
+
+<script src="/static/js/script.js?v=5"></script>

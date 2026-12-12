@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Catalog & Search | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    {% include "_navbar.html" %}
+
+    <section>
+        <div class="section-title animate-up">
+            <h2>{% if query %}Search: "{{ query }}"{% else %}Full Boutique Catalog{% endif %}</h2>
+            <p>{{ products | length }} curated piece{{ '' if products | length == 1 else 's' }} available</p>
+        </div>
+
+        <form method="get" action="{{ base_path }}/shop" class="filter-bar">
+            <div class="filter-pills">
+                <a href="{{ base_path }}/shop" class="filter-pill {% if not selected_category and not tag %}active{% endif %}">All</a>
+                <a href="{{ base_path }}/shop?tag=featured" class="filter-pill {% if tag == 'featured' %}active{% endif %}">Featured</a>
+                <a href="{{ base_path }}/shop?tag=new" class="filter-pill {% if tag == 'new' %}active{% endif %}">New Arrivals</a>
+                <a href="{{ base_path }}/shop?tag=instock" class="filter-pill {% if tag == 'instock' %}active{% endif %}">In Stock</a>
+                {% for cat in categories %}
+                <a href="{{ base_path }}/shop?category={{ cat.name | urlencode }}"
+                   class="filter-pill {% if selected_category == cat.name %}active{% endif %}">{{ cat.name }}</a>
+                {% endfor %}
+            </div>
+            <div class="filter-controls">
+                <input type="hidden" name="category" value="{{ selected_category }}">
+                <input type="hidden" name="tag" value="{{ tag }}">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search outfits...">
+                <select name="sort" onchange="this.form.submit()">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+                <button type="submit" class="btn sm">Filter</button>
+            </div>
+        </form>
+
+        <div class="grid-container">
+            {% for product in products %}
+            <a href="{{ base_path }}/product/{{ product.id }}" class="product-card animate-up" style="transition-delay: {{ loop.index0 * 0.05 }}s;">
+                <div class="product-image-wrapper">
+                    <div class="badge-stack">
+                        {% if product.is_featured %}<span class="card-badge featured">Featured</span>{% endif %}
+                        {% if product.is_new_arrival %}<span class="card-badge new">New</span>{% endif %}
+                    </div>
+                    {% if product.in_stock <= 0 %}
+                    <span class="card-badge sold-out badge-stack">Sold Out</span>
+                    {% endif %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <div class="product-overlay">
+                        <span class="btn alt sm">Quick View</span>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p class="product-price">{{ currency }}{{ "%.0f"|format(product.price) }}</p>
+                </div>
+            </a>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 50px 0;">
+                <p style="color: var(--text-muted); font-size: 1.05rem;">No items found matching your search or filter.</p>
+                <br>
+                <a href="{{ base_path }}/shop" class="btn alt sm">Reset Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% include "_footer_and_modals.html" %}
+</body>
+</html>

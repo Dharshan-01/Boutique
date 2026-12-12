@@ -1,0 +1,24 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="{{ favicon_url }}">
+<link rel="stylesheet" href="/static/css/style.css?v=5">
+<style>
+    :root {
+        --primary: {{ boutique.primary_color or '#6C3B5D' }};
+        --secondary: {{ boutique.secondary_color or '#C69C6D' }};
+        --accent: {{ boutique.accent_color or '#D9A5B3' }};
+        --bg-color: {{ boutique.bg_color or '#FFF9F6' }};
+        --surface: {{ boutique.surface_color or '#FFFFFF' }};
+        --text-main: {{ boutique.text_color or '#30242C' }};
+        --text-muted: {{ boutique.muted_color or '#887984' }};
+    }
+</style>
+<script>
+    window.BOUTIQUE_CONFIG = {
+        slug: {{ boutique.slug | tojson }},
+        basePath: {{ base_path | tojson }},
+        currency: {{ currency | tojson }},
+        shippingFee: {{ boutique.shipping_fee | default(60) }},
+        freeShippingThreshold: {{ boutique.free_shipping_threshold | default(0) }}
+    };
+</script>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ product.name }} | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    {% include "_navbar.html" %}
+
+    <div style="max-width: 1220px; margin: 22px auto 0; padding: 0 5%; font-size: 0.85rem; color: var(--text-muted);">
+        <a href="{{ base_path or '/' }}">Home</a> /
+        <a href="{{ base_path }}/category/{{ product.category | urlencode }}">{{ product.category }}</a> /
+        <span style="color: var(--primary);">{{ product.name }}</span>
+    </div>
+
+    <div class="product-detail-container">
+        <div class="product-gallery animate-up">
+            <div class="main-image-wrapper">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" id="hero-img">
+            </div>
+            <div class="thumbnail-strip" id="thumbnail-grid"></div>
+            <script>
+                try {
+                    const mainImage = {{ product.image_url | tojson }};
+                    const extraImages = {{ (product.extra_images_json or '[]') | safe }};
+                    const thumbGrid = document.getElementById('thumbnail-grid');
+
+                    if (Array.isArray(extraImages) && extraImages.length > 0) {
+                        const first = document.createElement('img');
+                        first.src = mainImage;
+                        first.className = 'active';
+                        first.onclick = () => swapImage(first.src, first);
+                        thumbGrid.appendChild(first);
+
+                        extraImages.forEach(imgUrl => {
+                            const thumb = document.createElement('img');
+                            thumb.src = imgUrl;
+                            thumb.onclick = () => swapImage(thumb.src, thumb);
+                            thumbGrid.appendChild(thumb);
+                        });
+                    }
+
+                    window.swapImage = function(src, el) {
+                        document.getElementById('hero-img').src = src;
+                        document.querySelectorAll('.thumbnail-strip img').forEach(img => img.classList.remove('active'));
+                        el.classList.add('active');
+                    };
+                } catch(e) { console.error(e); }
+            </script>
+        </div>
+
+        <div class="product-info-panel animate-up" style="transition-delay: 0.15s;">
+            <span class="category-tag">{{ product.category }}</span>
+            <h1>{{ product.name }}</h1>
+            <div class="price" id="display-price">{{ currency }}{{ "%.0f"|format(product.price) }}</div>
+
+            {% if product.description %}
+            <div style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.96rem; line-height: 1.8; white-space: pre-line; border-left: 3px solid var(--secondary); background: var(--surface); border-radius: 0 10px 10px 0; padding: 14px 18px;">
+                {{ product.description }}
+            </div>
+            {% else %}
+            <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 1rem; line-height: 1.8;">
+                Expertly crafted from premium textiles, designed for refined elegance and tailored comfort.
+            </p>
+            {% endif %}
+
+            <div class="size-selector-container">
+                <div class="size-header">
+                    <span><strong>Select Size</strong> <span id="selected-size-label" style="color: var(--secondary); margin-left: 8px;"></span></span>
+                    <span class="size-guide-link" onclick="toggleSizeChart(true)">Size Guide</span>
+                </div>
+                <div class="size-grid">
+                    {% for size, stock in sizes.items() %}
+                    <button class="size-btn {% if stock <= 0 %}disabled{% endif %}"
+                            {% if stock <= 0 %}disabled{% endif %}
+                            onclick="{% if stock > 0 %}selectSize('{{ size }}', this){% endif %}"
+                            type="button">
+                        {{ size }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if enabled_alterations %}
+            <div class="alterations-container" style="margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 18px;">
+                {% set ns = namespace(current_group='') %}
+                {% for key in enabled_alterations %}
+                    {% if key in alteration_map %}
+                        {% set group, label, alt_price = alteration_map[key] %}
+                        {% if group != ns.current_group %}
+                            {% set ns.current_group = group %}
+                            <p style="font-weight: 600; font-size: 0.9rem; color: var(--primary); margin: 10px 0 6px 0;">{{ group }}</p>
+                        {% endif %}
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.9rem; margin-bottom: 6px; color: var(--text-main);">
+                            <input type="checkbox"
+                                   data-alt-key="{{ key }}"
+                                   data-alt-price="{{ alt_price }}"
+                                   data-alt-label="{{ label }}"
+                                   style="width: 16px; height: 16px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0;"
+                                   onchange="recalcAlterations()">
+                            {{ label }} (+ {{ currency }}{{ "%.2f"|format(alt_price) }})
+                        </label>
+                    {% endif %}
+                {% endfor %}
+                <div id="alteration-total" style="display: none; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 10px; font-size: 0.88rem; color: var(--text-muted);">
+                    Add-ons: <strong id="alteration-total-text" style="color: var(--primary);"></strong>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if measurement_profiles %}
+            <div style="margin-bottom: 14px;">
+                <label style="display:block; font-size:0.84rem; font-weight:500; color:var(--primary); margin-bottom:6px;">Quick-Apply Saved Measurement Profile</label>
+                <select onchange="applySavedMeasurement(this.value)" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border-color); background:var(--surface);">
+                    <option value="">-- Choose a saved profile --</option>
+                    {% for mp in measurement_profiles %}
+                    <option value="Profile: {{ mp.profile_name }} (Bust: {{ mp.bust or '-' }}&quot;, Waist: {{ mp.waist or '-' }}&quot;, Hips: {{ mp.hips or '-' }}&quot;, Length: {{ mp.length or '-' }}&quot;) {{ mp.notes }}">
+                        {{ mp.profile_name }} ({{ mp.bust or '-' }}/{{ mp.waist or '-' }}/{{ mp.hips or '-' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div class="custom-notes-container">
+                <label for="custom-notes">Bespoke Adjustments (Optional)</label>
+                <textarea id="custom-notes" placeholder="E.g., Require a longer hemline, sleeve modification, or exact measurements in inches..."></textarea>
+            </div>
+
+            <button id="add-to-cart-action" class="add-to-cart-action" disabled onclick="triggerCartAdd()">
+                Select a Size
+            </button>
+
+            <div style="display: flex; gap: 20px; font-size: 0.82rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; justify-content: center; border-top: 1px solid var(--border-color); padding-top: 18px;">
+                <span>✓ Custom Fit</span>
+                <span>✓ Verified Stock</span>
+                <span>✓ Secure Checkout</span>
+            </div>
+        </div>
+    </div>
+
+    {% if related_products %}
+    <section style="padding-top: 20px;">
+        <div class="section-title">
+            <h2>You May Also Like</h2>
+            <p>More curated pieces from {{ boutique.name }}</p>
+        </div>
+        <div class="grid-container">
+            {% for rp in related_products %}
+            <a href="{{ base_path }}/product/{{ rp.id }}" class="product-card">
+                <div class="product-image-wrapper">
+                    <img src="{{ rp.image_url }}" alt="{{ rp.name }}">
+                    <div class="product-overlay"><span class="btn alt sm">View</span></div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ rp.category }}</span>
+                    <h3 class="product-title">{{ rp.name }}</h3>
+                    <p class="product-price">{{ currency }}{{ "%.0f"|format(rp.price) }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% include "_footer_and_modals.html" %}
+    <script>
+        let currentSelectedSize = null;
+        const productId = {{ product.id }};
+        const productName = {{ product.name | tojson }};
+        const productPrice = {{ product.price }};
+        let alterationTotal = 0;
+        let selectedAlterations = [];
+        let selectedAlterationKeys = [];
+
+        function selectSize(size, element) {
+            currentSelectedSize = size;
+            document.getElementById('selected-size-label').innerText = '- ' + size;
+            document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('selected'));
+            element.classList.add('selected');
+
+            const cartBtn = document.getElementById('add-to-cart-action');
+            cartBtn.disabled = false;
+            cartBtn.innerText = 'Add to Bag';
+        }
+
+        function applySavedMeasurement(val) {
+            if (!val) return;
+            const textarea = document.getElementById('custom-notes');
+            if (textarea) textarea.value = val;
+        }
+
+        function recalcAlterations() {
+            const checkboxes = document.querySelectorAll('[data-alt-key]');
+            alterationTotal = 0;
+            selectedAlterations = [];
+            selectedAlterationKeys = [];
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const p = parseInt(cb.dataset.altPrice, 10) || 0;
+                    alterationTotal += p;
+                    selectedAlterationKeys.push(cb.dataset.altKey);
+                    selectedAlterations.push(cb.dataset.altLabel + ' (+' + CURRENCY + p + ')');
+                }
+            });
+            const totalEl = document.getElementById('alteration-total');
+            const textEl = document.getElementById('alteration-total-text');
+            if (totalEl && textEl) {
+                if (alterationTotal > 0) {
+                    totalEl.style.display = 'block';
+                    textEl.innerText = CURRENCY + alterationTotal.toFixed(2) + ' added';
+                } else {
+                    totalEl.style.display = 'none';
+                }
+            }
+            const priceEl = document.getElementById('display-price');
+            if (priceEl) {
+                priceEl.innerText = formatPrice(productPrice + alterationTotal);
+            }
+        }
+
+        function triggerCartAdd() {
+            if (!currentSelectedSize) return;
+            const notes = document.getElementById('custom-notes')?.value.trim() || '';
+            const finalNotes = selectedAlterations.length > 0
+                ? (notes ? notes + ' | Alterations: ' + selectedAlterations.join(', ') : 'Alterations: ' + selectedAlterations.join(', '))
+                : notes;
+            addToCart(productName, productPrice + alterationTotal, currentSelectedSize, finalNotes, productId, selectedAlterationKeys);
+        }
+    </script>
+</body>
+</html>

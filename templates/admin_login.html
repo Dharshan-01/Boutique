@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Admin Sign In | {{ boutique.name }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;">
+        <div class="auth-wrapper" style="margin:0; width:100%;">
+            <div style="text-align:center; margin-bottom:24px;">
+                <img src="{{ logo_url }}" alt="{{ boutique.name }}" style="height:56px; margin-bottom:12px; object-fit:contain;">
+                <div style="font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; color:var(--secondary); font-weight:600;">Boutique Control Center</div>
+                <h1 style="font-size:2rem; margin-top:6px;">Admin Sign In</h1>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Manage {{ boutique.name }} catalog, orders, customization & offers</p>
+            </div>
+
+            {% if error %}
+            <div style="background:#FDE8E8; color:#9B1C1C; padding:12px 14px; border-radius:10px; font-size:0.88rem; margin-bottom:18px;">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ base_path }}/admin/login">
+                <div class="form-group">
+                    <label>Admin Email</label>
+                    <input type="email" name="email" required placeholder="admin@lumiereatelier.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required placeholder="Enter admin password">
+                </div>
+                <button type="submit" class="btn" style="width:100%;">Access Dashboard</button>
+            </form>
+
+            <div style="text-align:center; margin-top:18px; font-size:0.84rem; color:var(--text-muted);">
+                <a href="{{ base_path or '/' }}" style="color:var(--primary); text-decoration:underline;">← Back to Storefront</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

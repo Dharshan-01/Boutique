@@ -1,0 +1,63 @@
+{% if boutique.announcement_text %}
+<div class="announcement">{{ boutique.announcement_text }}</div>
+{% endif %}
+{% if boutique.promo_banner_text %}
+<div class="promo-strip">{{ boutique.promo_banner_text }}</div>
+{% endif %}
+
+<nav id="navbar">
+    <div style="display:flex; align-items:center; gap:14px;">
+        <button type="button" class="mobile-menu-btn" onclick="toggleMobileMenu(true)" aria-label="Open menu">☰</button>
+        <div class="nav-links">
+            <a href="{{ base_path or '/' }}#shop">Collections</a>
+            <a href="{{ base_path }}/shop">Shop All</a>
+            <a href="{{ base_path or '/' }}#custom">Bespoke</a>
+            <a href="{{ base_path or '/' }}#about">About</a>
+            <a href="{{ base_path or '/' }}#support">Support</a>
+        </div>
+    </div>
+
+    <div class="logo-container">
+        <a href="{{ base_path or '/' }}" style="display:flex; align-items:center; gap:10px;">
+            <img src="{{ logo_url }}" alt="{{ boutique.name }}" class="logo-img">
+        </a>
+    </div>
+
+    <div class="nav-icons">
+        <form action="{{ base_path }}/search" method="get" class="search-form">
+            <input type="text" name="q" value="{{ query | default('') }}" placeholder="Search...">
+            <button type="submit" aria-label="Search">🔍</button>
+        </form>
+        {% if customer %}
+            <a href="{{ base_path }}/account" title="My Account">{{ customer.name.split(' ')[0] }}</a>
+        {% else %}
+            <a href="{{ base_path }}/login">Sign In</a>
+        {% endif %}
+        <a href="#" id="cart-btn" class="cart-pill" onclick="toggleCart(); return false;">Bag (0)</a>
+    </div>
+</nav>
+
+<div id="mobile-drawer" class="mobile-drawer" onclick="if(event.target===this) toggleMobileMenu(false)">
+    <div class="mobile-drawer-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-family:var(--font-heading); font-size:1.3rem; color:var(--primary);">{{ boutique.name }}</strong>
+            <button type="button" onclick="toggleMobileMenu(false)" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+        </div>
+        <form action="{{ base_path }}/search" method="get" style="display:flex; gap:8px;">
+            <input type="text" name="q" placeholder="Search outfits..." style="flex:1; padding:10px; border:1px solid var(--border-color); border-radius:8px;">
+            <button type="submit" class="btn sm">Go</button>
+        </form>
+        <a href="{{ base_path or '/' }}#shop" onclick="toggleMobileMenu(false)">Collections</a>
+        <a href="{{ base_path }}/shop" onclick="toggleMobileMenu(false)">Shop All</a>
+        <a href="{{ base_path or '/' }}#custom" onclick="toggleMobileMenu(false)">Bespoke Tailoring</a>
+        <a href="{{ base_path or '/' }}#about" onclick="toggleMobileMenu(false)">About Us</a>
+        <a href="{{ base_path or '/' }}#support" onclick="toggleMobileMenu(false)">Customer Support</a>
+        {% if customer %}
+            <a href="{{ base_path }}/account" onclick="toggleMobileMenu(false)">My Account & Orders</a>
+            <a href="{{ base_path }}/logout">Sign Out</a>
+        {% else %}
+            <a href="{{ base_path }}/login">Sign In / Register</a>
+        {% endif %}
+        <a href="{{ base_path }}/admin" style="color:var(--secondary);">Boutique Admin</a>
+    </div>
+</div>

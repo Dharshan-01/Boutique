@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 72" width="260" height="72">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF7A"/>
+      <stop offset="100%" stop-color="#B0824E"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8,8)">
+    <circle cx="28" cy="28" r="26" fill="#6C3B5D" stroke="url(#goldGrad)" stroke-width="2"/>
+    <circle cx="28" cy="28" r="22" fill="none" stroke="url(#goldGrad)" stroke-width="0.8" stroke-dasharray="2 2"/>
+    <text x="28" y="35" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600" fill="#FFF9F6" letter-spacing="1">L</text>
+  </g>
+  <text x="74" y="34" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="600" fill="#6C3B5D" letter-spacing="4">LUMIÈRE</text>
+  <text x="75" y="51" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="500" fill="#887984" letter-spacing="3.8">BOUTIQUE ATELIER</text>
+</svg>

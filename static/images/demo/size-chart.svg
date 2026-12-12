@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+  <rect width="640" height="420" rx="16" fill="#FFF9F6" stroke="#C69C6D" stroke-width="2"/>
+  <rect x="0" y="0" width="640" height="72" rx="16" fill="#6C3B5D"/>
+  <rect x="0" y="50" width="640" height="22" fill="#6C3B5D"/>
+  <text x="320" y="36" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#FFF9F6" letter-spacing="3">ATELIER SIZE GUIDE</text>
+  <text x="320" y="56" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#D9A5B3" letter-spacing="2">ALL GARMENT MEASUREMENTS IN INCHES</text>
+  <g font-family="Arial, sans-serif" font-size="13" fill="#30242C">
+    <rect x="36" y="96" width="568" height="38" rx="6" fill="#F4EAE4"/>
+    <text x="72" y="120" font-weight="700" fill="#6C3B5D">SIZE</text>
+    <text x="175" y="120" font-weight="700" fill="#6C3B5D">BUST</text>
+    <text x="275" y="120" font-weight="700" fill="#6C3B5D">WAIST</text>
+    <text x="378" y="120" font-weight="700" fill="#6C3B5D">HIPS</text>
+    <text x="485" y="120" font-weight="700" fill="#6C3B5D">SHOULDER</text>
+    <g text-anchor="start">
+      <text x="72" y="162" font-weight="600">XS (32)</text><text x="175" y="162">32"</text><text x="275" y="162">26"</text><text x="378" y="162">35"</text><text x="495" y="162">13.5"</text>
+      <line x1="36" y1="176" x2="604" y2="176" stroke="#EAE0E4"/>
+      <text x="72" y="200" font-weight="600">S (34)</text><text x="175" y="200">34"</text><text x="275" y="200">28"</text><text x="378" y="200">37"</text><text x="495" y="200">14.0"</text>
+      <line x1="36" y1="214" x2="604" y2="214" stroke="#EAE0E4"/>
+      <text x="72" y="238" font-weight="600">M (36)</text><text x="175" y="238">36"</text><text x="275" y="238">30"</text><text x="378" y="238">39"</text><text x="495" y="238">14.5"</text>
+      <line x1="36" y1="252" x2="604" y2="252" stroke="#EAE0E4"/>
+      <text x="72" y="276" font-weight="600">L (38)</text><text x="175" y="276">38"</text><text x="275" y="276">32"</text><text x="378" y="276">41"</text><text x="495" y="276">15.0"</text>
+      <line x1="36" y1="290" x2="604" y2="290" stroke="#EAE0E4"/>
+      <text x="72" y="314" font-weight="600">XL (40)</text><text x="175" y="314">40"</text><text x="275" y="314">34"</text><text x="378" y="314">43"</text><text x="495" y="314">15.5"</text>
+      <line x1="36" y1="328" x2="604" y2="328" stroke="#EAE0E4"/>
+      <text x="72" y="352" font-weight="600">XXL (42)</text><text x="175" y="352">42"</text><text x="275" y="352">36"</text><text x="378" y="352">45"</text><text x="495" y="352">16.0"</text>
+    </g>
+  </g>
+  <text x="320" y="394" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#887984">Tip: For a custom-tailored fit, note your exact measurements in Bespoke Adjustments.</text>
+</svg>

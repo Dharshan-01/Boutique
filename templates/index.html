@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ boutique.name }} | {{ boutique.tagline }}</title>
+    {% include "_theme_head.html" %}
+</head>
+<body>
+    {% include "_navbar.html" %}
+
+    <header class="hero">
+        {% if boutique.hero_image_url %}
+        <img src="{{ boutique.hero_image_url }}" alt="{{ boutique.name }}" class="hero-bg-img">
+        {% endif %}
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            {% if boutique.hero_badge %}
+            <span class="hero-eyebrow">{{ boutique.hero_badge }}</span>
+            {% endif %}
+            <h1>{{ boutique.hero_title }}</h1>
+            <p>{{ boutique.hero_subtitle }}</p>
+            <div class="hero-actions">
+                <a href="#shop" class="btn">{{ boutique.hero_cta_text or 'Explore Collections' }}</a>
+                <a href="{{ base_path }}/shop" class="btn alt">Browse Full Catalog</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="shop">
+        <div class="section-title animate-up">
+            <h2>Curated Collections</h2>
+            <p>Explore signature silhouettes across every wardrobe category</p>
+        </div>
+        <div class="grid-container">
+            {% for cat in categories %}
+            <a href="{{ base_path }}/category/{{ cat.name | urlencode }}" class="product-card animate-up" style="transition-delay: {{ loop.index0 * 0.08 }}s;">
+                <div class="product-image-wrapper">
+                    <img src="{{ cat.image_url }}" alt="{{ cat.name }}">
+                    <div class="product-overlay">
+                        <span class="btn alt sm">View Collection</span>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">{{ cat.name }}</h3>
+                    {% if cat.description %}
+                    <p class="product-desc-mini">{{ cat.description }}</p>
+                    {% endif %}
+                </div>
+            </a>
+            {% else %}
+            <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--text-muted);">
+                No collections published yet. Add categories from the Admin Dashboard.
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if featured_products %}
+    <section id="featured" style="padding-top: 20px;">
+        <div class="section-title animate-up">
+            <h2>Featured Pieces</h2>
+            <p>Handpicked atelier favorites crafted for standout occasions</p>
+        </div>
+        <div class="grid-container">
+            {% for product in featured_products %}
+            <a href="{{ base_path }}/product/{{ product.id }}" class="product-card animate-up" style="transition-delay: {{ loop.index0 * 0.07 }}s;">
+                <div class="product-image-wrapper">
+                    <div class="badge-stack">
+                        {% if product.is_featured %}<span class="card-badge featured">Featured</span>{% endif %}
+                        {% if product.is_new_arrival %}<span class="card-badge new">New</span>{% endif %}
+                    </div>
+                    {% if product.in_stock <= 0 %}
+                    <span class="card-badge sold-out badge-stack">Sold Out</span>
+                    {% endif %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <div class="product-overlay">
+                        <span class="btn alt sm">Quick View</span>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p class="product-price">{{ currency }}{{ "%.0f"|format(product.price) }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if new_arrivals %}
+    <section id="new-arrivals" style="padding-top: 20px;">
+        <div class="section-title animate-up">
+            <h2>New Arrivals</h2>
+            <p>Freshly added designs from our latest studio release</p>
+        </div>
+        <div class="grid-container">
+            {% for product in new_arrivals %}
+            <a href="{{ base_path }}/product/{{ product.id }}" class="product-card animate-up" style="transition-delay: {{ loop.index0 * 0.07 }}s;">
+                <div class="product-image-wrapper">
+                    <div class="badge-stack">
+                        <span class="card-badge new">New Arrival</span>
+                    </div>
+                    {% if product.in_stock <= 0 %}
+                    <span class="card-badge sold-out badge-stack">Sold Out</span>
+                    {% endif %}
+                    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                    <div class="product-overlay">
+                        <span class="btn alt sm">Customize & Shop</span>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category }}</span>
+                    <h3 class="product-title">{{ product.name }}</h3>
+                    <p class="product-price">{{ currency }}{{ "%.0f"|format(product.price) }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="custom" class="custom-section full-bleed animate-up">
+        <h2>{{ boutique.bespoke_title or 'Bespoke Tailoring' }}</h2>
+        <p>{{ boutique.bespoke_description }}</p>
+        <a href="{{ base_path }}/shop" class="btn alt">Customize Your Fit</a>
+    </section>
+
+    <section id="about" class="animate-up">
+        <div class="about-band">
+            <div>
+                <span style="font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--secondary); font-weight:600;">About the Boutique</span>
+                <h2 style="font-size:2.3rem; margin: 10px 0 16px;">{{ boutique.about_title or 'Our Story' }}</h2>
+                <p style="color:var(--text-muted); white-space:pre-line; line-height:1.8;">{{ boutique.about_text }}</p>
+            </div>
+            <div class="about-highlights">
+                <div class="highlight-box">
+                    <strong>Custom Fit</strong>
+                    <span>Size-specific stock & personal measurement profiles</span>
+                </div>
+                <div class="highlight-box">
+                    <strong>Alterations</strong>
+                    <span>Optional lining, zip & hemline tailoring add-ons</span>
+                </div>
+                <div class="highlight-box">
+                    <strong>Curated Edit</strong>
+                    <span>Ethnic, western, designer, kidswear & accessories</span>
+                </div>
+                <div class="highlight-box">
+                    <strong>Care & Support</strong>
+                    <span>Direct concierge & transparent return policy</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="support" class="animate-up" style="padding-top: 20px;">
+        <div class="section-title">
+            <h2>Customer Support</h2>
+            <p>We are always here to assist with sizing, styling, and orders</p>
+        </div>
+        <div class="support-grid">
+            <div class="support-card">
+                <h3>Contact Us</h3>
+                {% if boutique.contact_email %}<p>Email: {{ boutique.contact_email }}</p><br>{% endif %}
+                {% if boutique.contact_phone %}<p>Phone: {{ boutique.contact_phone }}</p><br>{% endif %}
+                {% if boutique.whatsapp_number %}
+                <a href="https://wa.me/{{ boutique.whatsapp_number }}" target="_blank" rel="noopener">Chat on WhatsApp →</a>
+                {% endif %}
+            </div>
+            <div class="support-card">
+                <h3>Boutique Hours</h3>
+                <p>{{ boutique.working_hours }}</p>
+                {% if boutique.store_address %}
+                <br><p style="margin-top:8px; font-size:0.86rem;">{{ boutique.store_address }}</p>
+                {% endif %}
+            </div>
+            <div class="support-card">
+                <h3>Policies & Care</h3>
+                <button type="button" class="link-btn"
+                        data-title="Returns & Exchanges"
+                        data-body="{{ boutique.return_policy | e }}"
+                        onclick="openInfoModal(this.dataset.title, this.dataset.body)">Returns & Exchanges</button><br>
+                <button type="button" class="link-btn"
+                        data-title="Shipping Policy"
+                        data-body="{{ boutique.shipping_policy | e }}"
+                        onclick="openInfoModal(this.dataset.title, this.dataset.body)">Shipping Policy</button><br>
+                <button type="button" class="link-btn"
+                        data-title="Size Guide FAQs"
+                        data-body="{{ boutique.size_guide_faq | e }}"
+                        onclick="openInfoModal(this.dataset.title, this.dataset.body)">Size Guide FAQs</button>
+            </div>
+        </div>
+    </section>
+
+    {% include "_footer_and_modals.html" %}
+</body>
+</html>

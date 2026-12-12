@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ boutique.name }} Admin | Atelier Control Center</title>
+    {% include "_theme_head.html" %}
+    <style>
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-body); }
+        h1, h2, h3, h4 { font-family: var(--font-heading); color: var(--primary); }
+        .admin-topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .admin-container { padding: 28px 4% 60px; max-width: 1420px; margin: auto; }
+        .admin-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 0;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .tab-btn {
+            padding: 11px 18px;
+            border: 1px solid transparent;
+            border-bottom: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: var(--font-body);
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.25s;
+            color: var(--text-muted);
+        }
+        .tab-btn:hover:not(.active) { background: var(--surface); color: var(--primary); }
+        .tab-btn.active { background: var(--primary); color: var(--surface); }
+
+        .tab-pane {
+            display: none;
+            background: var(--surface);
+            padding: 32px;
+            border-radius: 0 14px 14px 14px;
+            box-shadow: var(--shadow-md);
+            min-height: 480px;
+            border: 1px solid var(--border-color);
+        }
+        .tab-pane.active { display: block; animation: fadeInTab 0.3s ease forwards; }
+        @keyframes fadeInTab { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .stats-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 20px; }
+        .stats-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+        .stat-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 14px;
+            text-align: center;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-sm); border-color: var(--secondary); }
+        .stat-card h3 { font-family: var(--font-body); margin: 0; font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.2px; }
+        .stat-card p { font-size: 2.15rem; font-weight: 600; margin: 8px 0 0; color: var(--primary); font-family: var(--font-heading); }
+
+        .split-grid { display: grid; grid-template-columns: minmax(300px, 1fr) 1.7fr; gap: 32px; align-items: start; }
+        .form-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 14px; padding: 22px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 0.84rem; font-weight: 600; color: var(--primary); }
+        input[type="text"], input[type="number"], input[type="email"], input[type="password"], input[type="datetime-local"], select, textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: var(--font-body); font-size: 0.9rem; background: var(--surface); color: var(--text-main);
+        }
+        input[type="color"] { width: 100%; height: 40px; border: 1px solid var(--border-color); border-radius: 8px; padding: 2px; background: var(--surface); cursor: pointer; }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary); outline: none; }
+
+        .btn-post {
+            background: var(--primary); color: var(--surface); border: none; padding: 12px 22px;
+            font-family: var(--font-body); font-size: 0.84rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 1px; cursor: pointer; border-radius: 999px; transition: 0.25s;
+        }
+        .btn-post:hover { background: var(--secondary); color: var(--text-main); }
+        .btn-danger { background: #9B1C1C; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+        .btn-secondary { background: var(--surface); color: var(--primary); border: 1px solid var(--primary); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.78rem; }
+
+        .table-wrap { overflow-x: auto; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 14px; background: var(--surface); font-size: 0.9rem; }
+        .data-table th, .data-table td { padding: 12px 14px; border: 1px solid var(--border-color); text-align: left; vertical-align: middle; }
+        .data-table th { background: var(--bg-color); font-weight: 600; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.7px; }
+        .data-table img { width: 52px; height: 68px; object-fit: cover; border-radius: 8px; }
+
+        .status-badge { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+        .status-badge.pending { background: #FDE8E8; color: #9B1C1C; }
+        .status-badge.confirmed { background: #FEF3C7; color: #92400E; }
+        .status-badge.shipped { background: #E1EFFE; color: #1E429F; }
+        .status-badge.completed { background: #DEF7EC; color: #03543F; }
+        .status-badge.cancelled { background: #F3F4F6; color: #4B5563; }
+
+        .stock-input { width: 52px !important; text-align: center; padding: 6px !important; font-size: 0.82rem !important; }
+        .flash-banner {
+            background: #DEF7EC; color: #03543F; border: 1px solid #84E1BC;
+            padding: 12px 18px; border-radius: 10px; margin-bottom: 18px; font-size: 0.9rem; font-weight: 500;
+        }
+        .preview-box {
+            border-radius: 16px; overflow: hidden; border: 2px solid var(--secondary);
+            box-shadow: var(--shadow-md); position: sticky; top: 88px;
+        }
+        @media (max-width: 960px) {
+            .split-grid { grid-template-columns: 1fr; }
+            .tab-pane { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-topbar">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <img src="{{ logo_url }}" alt="{{ boutique.name }}" style="height:40px; object-fit:contain;">
+            <div>
+                <strong style="font-family:var(--font-heading); font-size:1.35rem; color:var(--primary);">{{ boutique.name }}</strong>
+                <div style="font-size:0.78rem; color:var(--text-muted);">
+                    Admin: {{ admin.name }} ({{ admin.role }}) · <span id="live-time"></span>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <a href="{{ base_path or '/' }}" target="_blank" class="btn-secondary" style="border-radius:999px; padding:8px 16px;">View Live Storefront ↗</a>
+            <a href="{{ base_path }}/admin/logout" class="btn-post" style="padding:8px 16px; font-size:0.76rem;">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        {% if flash %}
+        <div class="flash-banner">{{ flash }}</div>
+        {% endif %}
+
+        <div class="admin-tabs">
+            <button type="button" class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Analytics</button>
+            <button type="button" class="tab-btn" data-tab="orders" onclick="switchTab('orders', this)">Orders</button>
+            <button type="button" class="tab-btn" data-tab="categories" onclick="switchTab('categories', this)">Categories</button>
+            <button type="button" class="tab-btn" data-tab="products" onclick="switchTab('products', this)">Products</button>
+            <button type="button" class="tab-btn" data-tab="stocks" onclick="switchTab('stocks', this)">Inventory</button>
+            <button type="button" class="tab-btn" data-tab="customers" onclick="switchTab('customers', this)">Customers</button>
+            <button type="button" class="tab-btn" data-tab="coupons" onclick="switchTab('coupons', this)">Offers & Coupons</button>
+            <button type="button" class="tab-btn" data-tab="customization" onclick="switchTab('customization', this)">Store Customization</button>
+            <button type="button" class="tab-btn" data-tab="profile" onclick="switchTab('profile', this)">Profile & Boutiques</button>
+        </div>
+
+        <!-- 1. ANALYTICS DASHBOARD -->
+        <div id="dashboard" class="tab-pane active">
+            <div style="text-align:center; margin-bottom:28px;">
+                <h2 style="font-size:2rem;">Boutique Performance Overview</h2>
+                <p style="color:var(--text-muted); font-size:0.92rem;">Real-time snapshot for {{ boutique.name }}</p>
+            </div>
+
+            <div class="stats-grid-4">
+                <div class="stat-card">
+                    <h3>Total Revenue</h3>
+                    <p>{{ currency }}{{ "%.0f"|format(analytics.total_revenue) }}</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Orders</h3>
+                    <p>{{ analytics.total_orders }}</p>
+                </div>
+                <div class="stat-card" style="border-bottom: 3px solid #9B1C1C;">
+                    <h3>Pending Orders</h3>
+                    <p>{{ analytics.pending_count }}</p>
+                </div>
+                <div class="stat-card" style="border-bottom: 3px solid #03543F;">
+                    <h3>Completed Orders</h3>
+                    <p>{{ analytics.completed_count }}</p>
+                </div>
+            </div>
+
+            <div class="stats-grid-2">
+                <div class="stat-card">
+                    <h3>Total Listed Products</h3>
+                    <p>{{ products | length }}</p>
+                    <div style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">
+                        {{ analytics.low_stock_count }} low-stock alert(s) (≤ 5 units)
+                    </div>
+                </div>
+                <div class="stat-card" style="cursor:pointer;" onclick="const d=document.getElementById('cat-list-drop'); d.style.display=d.style.display==='none'?'block':'none';">
+                    <h3>Active Categories <span style="font-size:10px; color:var(--secondary);">(Toggle)</span></h3>
+                    <p>{{ categories | length }}</p>
+                    <div id="cat-list-drop" style="display:none; margin-top:12px; text-align:left; font-size:0.86rem;" onclick="event.stopPropagation()">
+                        <hr style="border:none; border-top:1px solid var(--border-color); margin-bottom:8px;">
+                        {% for cat in categories %}
+                        <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                            <span>{{ cat.name }}</span>
+                            <strong>{{ products | selectattr('category', 'equalto', cat.name) | list | length }} products</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if low_stock_products %}
+            <div style="margin-top:26px; padding:18px; border-radius:12px; background:#FEF3C7; border:1px solid #F59E0B;">
+                <strong style="color:#92400E;">Low Inventory Alerts:</strong>
+                <span style="font-size:0.88rem; color:#78350F;">
+                    {% for lp in low_stock_products %}
+                        {{ lp.name }} ({{ lp.in_stock }} left){% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 2. ORDERS -->
+        <div id="orders" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <h2>Order Management</h2>
+                <select id="order-status-filter" onchange="filterOrdersTable(this.value)" style="width:auto; min-width:180px;">
+                    <option value="all">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table" id="orders-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Items & Customizations</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr data-status="{{ order.normalized_status.lower() }}">
+                            <td>
+                                <strong>#{{ order.id }}</strong><br>
+                                <small style="color:var(--text-muted);">{{ order.payment_method }}</small>
+                            </td>
+                            <td>
+                                <strong>{{ order.customer_name }}</strong><br>
+                                <small>{{ order.phone }}</small><br>
+                                {% if order.customer_email %}<small style="color:var(--text-muted);">{{ order.customer_email }}</small><br>{% endif %}
+                                <small style="color:var(--text-muted);">{{ order.address }}</small>
+                            </td>
+                            <td>
+                                {% for item in order.items_list %}
+                                <div style="margin-bottom:6px; padding-bottom:6px; border-bottom:1px dashed var(--border-color);">
+                                    <strong>{{ item.name }}</strong> ({{ item.size }}) — {{ currency }}{{ item.price }}
+                                    <div style="font-size:0.8rem; color:var(--text-muted);">{{ item.notes }}</div>
+                                </div>
+                                {% else %}
+                                <small>{{ order.items_json }}</small>
+                                {% endfor %}
+                                {% if order.coupon_code %}
+                                <small style="color:#03543F;">Coupon: {{ order.coupon_code }} (-{{ currency }}{{ order.discount_amount }})</small>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ currency }}{{ "%.2f"|format(order.total_price) }}</strong></td>
+                            <td><span class="status-badge {{ order.normalized_status.lower() }}">{{ order.normalized_status }}</span></td>
+                            <td>
+                                <form action="{{ base_path }}/admin/update-status/{{ order.id }}" method="post" style="display:flex; gap:6px;">
+                                    <select name="new_status" style="min-width:120px;">
+                                        {% for st in ['Pending', 'Confirmed', 'Shipped', 'Completed', 'Cancelled'] %}
+                                        <option value="{{ st }}" {% if order.normalized_status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-post" style="padding:8px 14px; font-size:0.74rem;">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:28px;">No orders received yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. CATEGORIES -->
+        <div id="categories" class="tab-pane">
+            <div class="split-grid">
+                <div class="form-card">
+                    <h3 style="margin-bottom:16px;">Create Category</h3>
+                    <form action="{{ base_path }}/admin/add-category" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Category Name</label>
+                            <input type="text" name="name" required placeholder="e.g. Ethnic Wear, Western Wear">
+                        </div>
+                        <div class="form-group">
+                            <label>Short Description</label>
+                            <input type="text" name="description" placeholder="Brief collection tagline">
+                        </div>
+                        <div class="form-group">
+                            <label>Category Cover Image</label>
+                            <input type="file" name="image" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn-post" style="width:100%;">Add Category</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3>Active Categories</h3>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <tr><th>Cover</th><th>Details</th><th>Actions</th></tr>
+                            {% for cat in categories %}
+                            <tr>
+                                <td><img src="{{ cat.image_url }}" alt="{{ cat.name }}"></td>
+                                <td>
+                                    <form action="{{ base_path }}/admin/edit-category/{{ cat.id }}" method="post" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:6px;">
+                                        <input type="text" name="name" value="{{ cat.name }}" required>
+                                        <input type="text" name="description" value="{{ cat.description or '' }}" placeholder="Description">
+                                        <div style="display:flex; gap:8px; align-items:center;">
+                                            <input type="file" name="image" accept="image/*" style="font-size:0.78rem;">
+                                            <button type="submit" class="btn-secondary">Update</button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form action="{{ base_path }}/admin/delete-category/{{ cat.id }}" method="post"
+                                          onsubmit="return confirm('Delete category {{ cat.name }}? Existing products under it will be moved to Uncategorized.')">
+                                        <button type="submit" class="btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. PRODUCTS -->
+        <div id="products" class="tab-pane">
+            <div class="split-grid">
+                <div class="form-card">
+                    <h3 style="margin-bottom:16px;">Upload New Product</h3>
+                    <form action="{{ base_path }}/admin/add-product" method="post" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label>Product Name</label>
+                            <input type="text" name="name" required placeholder="e.g. Plum Silk Kurta Set">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category" required>
+                                <option value="" disabled selected>Select Category</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.name }}">{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Price ({{ currency }})</label>
+                            <input type="number" step="0.01" name="price" required>
+                        </div>
+                        <div class="form-group" style="display:flex; gap:16px;">
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" name="is_featured"> Featured
+                            </label>
+                            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                                <input type="checkbox" name="is_new_arrival" checked> New Arrival
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Initial Stock Matrix</label>
+                            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+                                <div><small>XS</small><input type="number" name="size_xs" value="0" min="0"></div>
+                                <div><small>S</small><input type="number" name="size_s" value="0" min="0"></div>
+                                <div><small>M</small><input type="number" name="size_m" value="5" min="0"></div>
+                                <div><small>L</small><input type="number" name="size_l" value="0" min="0"></div>
+                                <div><small>XL</small><input type="number" name="size_xl" value="0" min="0"></div>
+                                <div><small>XXL</small><input type="number" name="size_xxl" value="0" min="0"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Product Description</label>
+                            <textarea name="description" rows="4" placeholder="Fabric, length, care instructions, model fit..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Product Images (Select multiple)</label>
+                            <input type="file" name="images" accept="image/*" multiple required>
+                        </div>
+                        <div class="form-group" style="background:var(--surface); border:1px solid var(--border-color); border-radius:10px; padding:14px;">
+                            <label style="margin-bottom:10px;">Optional Tailoring Alterations</label>
+                            {% for key, info in alteration_map.items() %}
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:400; font-size:0.86rem; margin-bottom:5px; cursor:pointer;">
+                                <input type="checkbox" name="{{ key }}"> {{ info[0] }} — {{ info[1] }} (+{{ currency }}{{ info[2] }})
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn-post" style="width:100%;">Publish Product</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3>Collection Directory</h3>
+                    {% for cat in categories %}
+                    <div style="margin-top:16px; background:var(--bg-color); padding:18px; border-radius:12px; border:1px solid var(--border-color);">
+                        <h4 style="border-bottom:1px solid var(--secondary); padding-bottom:8px; margin-bottom:14px; display:flex; justify-content:space-between;">
+                            <span>{{ cat.name }}</span>
+                            <small style="font-family:var(--font-body); color:var(--text-muted);">{{ products | selectattr('category', 'equalto', cat.name) | list | length }} items</small>
+                        </h4>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px;">
+                            {% for p in products | selectattr('category', 'equalto', cat.name) %}
+                            <div style="background:var(--surface); border:1px solid var(--border-color); padding:12px; border-radius:10px;">
+                                <img src="{{ p.image_url }}" alt="{{ p.name }}" style="width:100%; height:140px; object-fit:cover; border-radius:8px;">
+                                <div style="font-weight:600; font-size:0.9rem; margin-top:8px; color:var(--primary);">{{ p.name }}</div>
+                                <div style="font-size:0.82rem; color:var(--text-muted);">{{ currency }}{{ "%.0f"|format(p.price) }} · Stock: {{ p.in_stock }}</div>
+                                <form action="{{ base_path }}/admin/edit-product/{{ p.id }}" method="post" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                                    <input type="text" name="name" value="{{ p.name }}" style="font-size:0.8rem; padding:6px;">
+                                    <div style="display:flex; gap:6px;">
+                                        <input type="number" step="0.01" name="price" value="{{ p.price }}" style="font-size:0.8rem; padding:6px;">
+                                        <select name="category" style="font-size:0.8rem; padding:6px;">
+                                            {% for c2 in categories %}
+                                            <option value="{{ c2.name }}" {% if c2.name == p.category %}selected{% endif %}>{{ c2.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <textarea name="description" rows="2" style="font-size:0.78rem; padding:6px;">{{ p.description }}</textarea>
+                                    <div style="display:flex; gap:10px; font-size:0.76rem;">
+                                        <label><input type="checkbox" name="is_featured" {% if p.is_featured %}checked{% endif %}> Featured</label>
+                                        <label><input type="checkbox" name="is_new_arrival" {% if p.is_new_arrival %}checked{% endif %}> New</label>
+                                    </div>
+                                    {% for ak in p.alterations_list %}
+                                    <input type="hidden" name="{{ ak }}" value="on">
+                                    {% endfor %}
+                                    <button type="submit" class="btn-secondary" style="width:100%;">Save Edits</button>
+                                </form>
+                                <form action="{{ base_path }}/admin/delete-product/{{ p.id }}" method="post" onsubmit="return confirm('Delete {{ p.name }}?')" style="margin-top:6px;">
+                                    <button type="submit" class="btn-danger" style="width:100%;">Delete</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <p style="font-size:0.86rem; color:var(--text-muted);">No products in this category yet.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. INVENTORY / STOCKS -->
+        <div id="stocks" class="tab-pane">
+            <h2>Inventory Control (Size Stock Matrix)</h2>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Product</th><th>Category</th><th>Total Stock</th><th>Size Matrix</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+                                    <strong>{{ product.name }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ product.category }}</td>
+                            <td>
+                                {% if product.in_stock <= 0 %}
+                                    <span style="color:#9B1C1C; font-weight:700;">Out of Stock</span>
+                                {% else %}
+                                    {{ product.in_stock }} Units
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form action="{{ base_path }}/admin/update-stock/{{ product.id }}" method="post" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                                    {% for sz, field in [('XS','size_xs'),('S','size_s'),('M','size_m'),('L','size_l'),('XL','size_xl'),('XXL','size_xxl')] %}
+                                    <div style="text-align:center;">
+                                        <small style="font-size:0.7rem; font-weight:700;">{{ sz }}</small><br>
+                                        <input type="number" name="{{ field }}" value="{{ product.sizes_dict.get(sz, 0) }}" class="stock-input" min="0">
+                                    </div>
+                                    {% endfor %}
+                                    <button type="submit" class="btn-post" style="padding:9px 14px; font-size:0.74rem;">Set Matrix</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. CUSTOMERS -->
+        <div id="customers" class="tab-pane">
+            <h2>Customer Directory</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Registered accounts and guest shoppers for {{ boutique.name }}</p>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Name</th><th>Email</th><th>Phone</th><th>Account Type</th><th>Orders</th><th>Total Spent</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for c in customers %}
+                        <tr>
+                            <td><strong>{{ c.name }}</strong></td>
+                            <td>{{ c.email }}</td>
+                            <td>{{ c.phone }}</td>
+                            <td>{{ 'Registered' if c.registered else 'Guest' }}</td>
+                            <td>{{ c.orders_count }}</td>
+                            <td><strong>{{ currency }}{{ "%.2f"|format(c.total_spent) }}</strong></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:26px;">No customer records yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 7. OFFERS & COUPONS -->
+        <div id="coupons" class="tab-pane">
+            <div class="split-grid">
+                <div class="form-card">
+                    <h3 style="margin-bottom:14px;">Create Promo Coupon</h3>
+                    <form action="{{ base_path }}/admin/coupons/add" method="post">
+                        <div class="form-group"><label>Coupon Code</label><input type="text" name="code" required placeholder="e.g. FESTIVE15"></div>
+                        <div class="form-group">
+                            <label>Discount Type</label>
+                            <select name="discount_type">
+                                <option value="percent">Percentage (%)</option>
+                                <option value="flat">Flat Amount ({{ currency }})</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Discount Value</label><input type="number" step="0.01" name="discount_value" required placeholder="10"></div>
+                        <div class="form-group"><label>Minimum Order Amount ({{ currency }})</label><input type="number" step="0.01" name="min_order_amount" value="0"></div>
+                        <div class="form-group"><label>Max Uses (0 = Unlimited)</label><input type="number" name="max_uses" value="0" min="0"></div>
+                        <div class="form-group"><label>Expiry Date (Optional)</label><input type="datetime-local" name="expires_at"></div>
+                        <button type="submit" class="btn-post" style="width:100%;">Create Coupon</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3>Active & Past Offers</h3>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <tr><th>Code</th><th>Discount</th><th>Min Order</th><th>Usage</th><th>Status</th><th>Actions</th></tr>
+                            {% for cp in coupons %}
+                            <tr>
+                                <td><strong>{{ cp.code }}</strong></td>
+                                <td>{{ cp.discount_value }}{% if cp.discount_type == 'percent' %}%{% else %} {{ currency }}{% endif %}</td>
+                                <td>{{ currency }}{{ "%.0f"|format(cp.min_order_amount or 0) }}</td>
+                                <td>{{ cp.uses_count or 0 }} / {{ cp.max_uses if cp.max_uses else '∞' }}</td>
+                                <td>{{ 'Active' if cp.is_active else 'Paused' }}</td>
+                                <td style="display:flex; gap:6px;">
+                                    <form action="{{ base_path }}/admin/coupons/toggle/{{ cp.id }}" method="post">
+                                        <button type="submit" class="btn-secondary">{{ 'Pause' if cp.is_active else 'Activate' }}</button>
+                                    </form>
+                                    <form action="{{ base_path }}/admin/coupons/delete/{{ cp.id }}" method="post">
+                                        <button type="submit" class="btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:22px;">No coupons created yet.</td></tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. STORE CUSTOMIZATION & LIVE PREVIEW -->
+        <div id="customization" class="tab-pane">
+            <h2>Boutique Branding & Store Customization</h2>
+            <p style="color:var(--text-muted); margin-bottom:22px; font-size:0.9rem;">All edits below update the live customer storefront immediately.</p>
+
+            <div class="split-grid" style="grid-template-columns: 1.25fr 0.95fr;">
+                <form action="{{ base_path }}/admin/settings/save" method="post" enctype="multipart/form-data" class="form-card" id="customization-form">
+                    <h3 style="margin-bottom:12px;">Brand Identity & Media</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group"><label>Boutique Name</label><input type="text" name="name" id="set-name" value="{{ boutique.name }}" required oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Tagline</label><input type="text" name="tagline" id="set-tagline" value="{{ boutique.tagline }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Upload Logo</label><input type="file" name="logo_file" accept="image/*"></div>
+                        <div class="form-group"><label>Upload Favicon</label><input type="file" name="favicon_file" accept="image/*"></div>
+                        <div class="form-group"><label>Upload Hero Banner</label><input type="file" name="hero_image_file" accept="image/*"></div>
+                        <div class="form-group"><label>Upload Size Chart</label><input type="file" name="size_chart_file" accept="image/*"></div>
+                    </div>
+
+                    <h3 style="margin:16px 0 10px;">Theme Color Palette</h3>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                        <button type="button" class="btn-secondary" onclick="applyPreset('#6C3B5D','#C69C6D','#D9A5B3','#FFF9F6','#FFFFFF','#30242C','#887984')">Elegant Plum (Default)</button>
+                        <button type="button" class="btn-secondary" onclick="applyPreset('#1F3A3D','#C8A97E','#A3B8B0','#F7F9F8','#FFFFFF','#1D2627','#6B7C7E')">Emerald Atelier</button>
+                        <button type="button" class="btn-secondary" onclick="applyPreset('#4A1C24','#D4AF37','#E6C7C2','#FDFBF7','#FFFFFF','#2B2123','#7B6A6D')">Royal Maroon</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(115px, 1fr)); gap:10px;">
+                        <div class="form-group"><label>Primary</label><input type="color" name="primary_color" id="set-primary" value="{{ boutique.primary_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Secondary</label><input type="color" name="secondary_color" id="set-secondary" value="{{ boutique.secondary_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Accent</label><input type="color" name="accent_color" id="set-accent" value="{{ boutique.accent_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Background</label><input type="color" name="bg_color" id="set-bg" value="{{ boutique.bg_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Surface</label><input type="color" name="surface_color" id="set-surface" value="{{ boutique.surface_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Text</label><input type="color" name="text_color" id="set-text" value="{{ boutique.text_color }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Muted</label><input type="color" name="muted_color" id="set-muted" value="{{ boutique.muted_color }}" oninput="updateLivePreview()"></div>
+                    </div>
+
+                    <h3 style="margin:16px 0 10px;">Banners, Hero & Storytelling</h3>
+                    <div class="form-group"><label>Announcement Bar Text</label><input type="text" name="announcement_text" id="set-announcement" value="{{ boutique.announcement_text }}" oninput="updateLivePreview()"></div>
+                    <div class="form-group"><label>Promotional Strip Text</label><input type="text" name="promo_banner_text" id="set-promo" value="{{ boutique.promo_banner_text }}" oninput="updateLivePreview()"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group"><label>Hero Eyebrow Badge</label><input type="text" name="hero_badge" id="set-badge" value="{{ boutique.hero_badge }}" oninput="updateLivePreview()"></div>
+                        <div class="form-group"><label>Hero CTA Label</label><input type="text" name="hero_cta_text" id="set-cta" value="{{ boutique.hero_cta_text }}" oninput="updateLivePreview()"></div>
+                    </div>
+                    <div class="form-group"><label>Hero Headline</label><input type="text" name="hero_title" id="set-hero-title" value="{{ boutique.hero_title }}" oninput="updateLivePreview()"></div>
+                    <div class="form-group"><label>Hero Subheadline</label><textarea name="hero_subtitle" id="set-hero-sub" rows="2" oninput="updateLivePreview()">{{ boutique.hero_subtitle }}</textarea></div>
+                    <div class="form-group"><label>Bespoke Section Title</label><input type="text" name="bespoke_title" value="{{ boutique.bespoke_title }}"></div>
+                    <div class="form-group"><label>Bespoke Section Description</label><textarea name="bespoke_description" rows="2">{{ boutique.bespoke_description }}</textarea></div>
+                    <div class="form-group"><label>About Us Title</label><input type="text" name="about_title" value="{{ boutique.about_title }}"></div>
+                    <div class="form-group"><label>About Us Content</label><textarea name="about_text" rows="3">{{ boutique.about_text }}</textarea></div>
+
+                    <h3 style="margin:16px 0 10px;">Contact, WhatsApp, Social & Policies</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div class="form-group"><label>Contact Email</label><input type="email" name="contact_email" value="{{ boutique.contact_email }}"></div>
+                        <div class="form-group"><label>Contact Phone</label><input type="text" name="contact_phone" value="{{ boutique.contact_phone }}"></div>
+                        <div class="form-group"><label>WhatsApp Number (digits with country code)</label><input type="text" name="whatsapp_number" value="{{ boutique.whatsapp_number }}"></div>
+                        <div class="form-group"><label>Working Hours</label><input type="text" name="working_hours" value="{{ boutique.working_hours }}"></div>
+                        <div class="form-group"><label>Instagram URL</label><input type="text" name="instagram_url" value="{{ boutique.instagram_url }}"></div>
+                        <div class="form-group"><label>Facebook URL</label><input type="text" name="facebook_url" value="{{ boutique.facebook_url }}"></div>
+                        <div class="form-group"><label>Pinterest URL</label><input type="text" name="pinterest_url" value="{{ boutique.pinterest_url }}"></div>
+                        <div class="form-group"><label>Currency Symbol</label><input type="text" name="currency_symbol" value="{{ boutique.currency_symbol }}"></div>
+                        <div class="form-group"><label>Shipping Fee</label><input type="number" step="0.01" name="shipping_fee" value="{{ boutique.shipping_fee }}"></div>
+                        <div class="form-group"><label>Free Shipping Above (0 = off)</label><input type="number" step="0.01" name="free_shipping_threshold" value="{{ boutique.free_shipping_threshold }}"></div>
+                    </div>
+                    <div class="form-group"><label>Store Address</label><textarea name="store_address" rows="2">{{ boutique.store_address }}</textarea></div>
+                    <div class="form-group"><label>Shipping Policy</label><textarea name="shipping_policy" rows="2">{{ boutique.shipping_policy }}</textarea></div>
+                    <div class="form-group"><label>Returns & Exchanges Policy</label><textarea name="return_policy" rows="2">{{ boutique.return_policy }}</textarea></div>
+                    <div class="form-group"><label>Size Guide FAQs</label><textarea name="size_guide_faq" rows="2">{{ boutique.size_guide_faq }}</textarea></div>
+
+                    <button type="submit" class="btn-post" style="width:100%;">Save & Publish Storefront Changes</button>
+                </form>
+
+                <!-- LIVE PREVIEW -->
+                <div class="preview-box">
+                    <div id="pv-announcement" style="padding:8px 12px; font-size:0.72rem; text-align:center; letter-spacing:1px; text-transform:uppercase;">
+                        {{ boutique.announcement_text }}
+                    </div>
+                    <div id="pv-promo" style="padding:6px 12px; font-size:0.74rem; text-align:center;">
+                        {{ boutique.promo_banner_text }}
+                    </div>
+                    <div id="pv-body" style="padding:26px 22px; text-align:center;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid rgba(0,0,0,0.08);">
+                            <span id="pv-name" style="font-family:var(--font-heading); font-size:1.25rem; font-weight:700;">{{ boutique.name }}</span>
+                            <span id="pv-tagline" style="font-size:0.72rem; opacity:0.75;">{{ boutique.tagline }}</span>
+                        </div>
+                        <span id="pv-badge" style="display:inline-block; padding:4px 12px; border-radius:999px; font-size:0.68rem; text-transform:uppercase; letter-spacing:1.4px; margin-bottom:12px;">
+                            {{ boutique.hero_badge }}
+                        </span>
+                        <h3 id="pv-hero-title" style="font-size:1.85rem; margin-bottom:10px;">{{ boutique.hero_title }}</h3>
+                        <p id="pv-hero-sub" style="font-size:0.86rem; margin-bottom:18px; line-height:1.55;">{{ boutique.hero_subtitle }}</p>
+                        <span id="pv-cta" style="display:inline-block; padding:10px 24px; border-radius:999px; font-size:0.76rem; text-transform:uppercase; letter-spacing:1.2px;">
+                            {{ boutique.hero_cta_text }}
+                        </span>
+                    </div>
+                    <div style="background:#fff; padding:10px 14px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; font-size:0.78rem;">
+                        <span>Instant Live Theme Preview</span>
+                        <a href="{{ base_path or '/' }}" target="_blank" style="color:var(--primary); font-weight:600; text-decoration:underline;">Open Full Storefront ↗</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 9. PROFILE & MULTI-BOUTIQUE MANAGEMENT -->
+        <div id="profile" class="tab-pane">
+            <div class="split-grid">
+                <div class="form-card">
+                    <h3 style="margin-bottom:14px;">Admin Profile & Security</h3>
+                    <form action="{{ base_path }}/admin/profile/update" method="post">
+                        <div class="form-group"><label>Full Name</label><input type="text" name="name" value="{{ admin.name }}" required></div>
+                        <div class="form-group"><label>Admin Email</label><input type="email" name="email" value="{{ admin.email }}" required></div>
+                        <hr style="border:none; border-top:1px solid var(--border-color); margin:16px 0;">
+                        <div class="form-group"><label>Current Password (required only if changing password)</label><input type="password" name="current_password"></div>
+                        <div class="form-group"><label>New Password</label><input type="password" name="new_password" placeholder="Leave blank to keep current"></div>
+                        <button type="submit" class="btn-post" style="width:100%;">Update Profile</button>
+                    </form>
+                </div>
+
+                <div>
+                    <h3>Multi-Boutique Tenants</h3>
+                    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+                        Each boutique maintains isolated categories, products, orders, coupons, customers, and branding.
+                    </p>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <tr><th>Boutique</th><th>URL Slug</th><th>Default</th><th>Links</th></tr>
+                            {% for b in all_boutiques %}
+                            <tr>
+                                <td><strong>{{ b.name }}</strong><br><small style="color:var(--text-muted);">{{ b.tagline }}</small></td>
+                                <td><code>/b/{{ b.slug }}</code></td>
+                                <td>{{ 'Default (/)' if b.is_default else 'Tenant' }}</td>
+                                <td style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <a href="/b/{{ b.slug }}" target="_blank" class="btn-secondary">Storefront</a>
+                                    <a href="/b/{{ b.slug }}/admin" class="btn-secondary">Admin</a>
+                                    {% if admin.role == 'superadmin' and not b.is_default %}
+                                    <form action="{{ base_path }}/admin/boutiques/set-default/{{ b.id }}" method="post">
+                                        <button type="submit" class="btn-post" style="padding:6px 12px; font-size:0.72rem;">Set Default</button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+
+                    {% if admin.role == 'superadmin' %}
+                    <div class="form-card" style="margin-top:24px;">
+                        <h3 style="margin-bottom:12px;">Onboard New Boutique (No Code Required)</h3>
+                        <form action="{{ base_path }}/admin/boutiques/create" method="post">
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                                <div class="form-group"><label>Boutique Name</label><input type="text" name="name" required placeholder="e.g. Zari & Silk House"></div>
+                                <div class="form-group"><label>URL Slug (optional)</label><input type="text" name="slug" placeholder="e.g. zari-silk"></div>
+                                <div class="form-group"><label>Tagline</label><input type="text" name="tagline" value="Curated Couture & Bespoke Tailoring"></div>
+                                <div class="form-group"><label>Owner Admin Email</label><input type="email" name="admin_email" required placeholder="owner@zarisilk.com"></div>
+                                <div class="form-group"><label>Owner Admin Password</label><input type="password" name="admin_password" required minlength="6"></div>
+                                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                                    <div class="form-group"><label>Primary</label><input type="color" name="primary_color" value="#6C3B5D"></div>
+                                    <div class="form-group"><label>Gold</label><input type="color" name="secondary_color" value="#C69C6D"></div>
+                                    <div class="form-group"><label>Accent</label><input type="color" name="accent_color" value="#D9A5B3"></div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-post">Launch New Boutique</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, btnEl) {
+            const pane = document.getElementById(tabId);
+            if (!pane) return;
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            pane.classList.add('active');
+            const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
+            localStorage.setItem('admin_active_tab_{{ boutique.slug }}', tabId);
+        }
+
+        function filterOrdersTable(status) {
+            document.querySelectorAll('#orders-table tbody tr[data-status]').forEach(row => {
+                row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+            });
+        }
+
+        function applyPreset(primary, secondary, accent, bg, surface, text, muted) {
+            document.getElementById('set-primary').value = primary;
+            document.getElementById('set-secondary').value = secondary;
+            document.getElementById('set-accent').value = accent;
+            document.getElementById('set-bg').value = bg;
+            document.getElementById('set-surface').value = surface;
+            document.getElementById('set-text').value = text;
+            document.getElementById('set-muted').value = muted;
+            updateLivePreview();
+        }
+
+        function updateLivePreview() {
+            const primary = document.getElementById('set-primary')?.value || '#6C3B5D';
+            const secondary = document.getElementById('set-secondary')?.value || '#C69C6D';
+            const accent = document.getElementById('set-accent')?.value || '#D9A5B3';
+            const bg = document.getElementById('set-bg')?.value || '#FFF9F6';
+            const surface = document.getElementById('set-surface')?.value || '#FFFFFF';
+            const text = document.getElementById('set-text')?.value || '#30242C';
+            const muted = document.getElementById('set-muted')?.value || '#887984';
+
+            const ann = document.getElementById('pv-announcement');
+            const promo = document.getElementById('pv-promo');
+            const body = document.getElementById('pv-body');
+            const badge = document.getElementById('pv-badge');
+            const title = document.getElementById('pv-hero-title');
+            const sub = document.getElementById('pv-hero-sub');
+            const cta = document.getElementById('pv-cta');
+            const nameEl = document.getElementById('pv-name');
+            const tagEl = document.getElementById('pv-tagline');
+
+            if (ann) {
+                ann.style.background = primary;
+                ann.style.color = secondary;
+                ann.innerText = document.getElementById('set-announcement').value;
+            }
+            if (promo) {
+                promo.style.background = accent + '33';
+                promo.style.color = primary;
+                promo.innerText = document.getElementById('set-promo').value;
+            }
+            if (body) {
+                body.style.background = bg;
+                body.style.color = text;
+            }
+            if (nameEl) {
+                nameEl.style.color = primary;
+                nameEl.innerText = document.getElementById('set-name').value;
+            }
+            if (tagEl) {
+                tagEl.style.color = muted;
+                tagEl.innerText = document.getElementById('set-tagline').value;
+            }
+            if (badge) {
+                badge.style.background = surface;
+                badge.style.border = '1px solid ' + secondary;
+                badge.style.color = primary;
+                badge.innerText = document.getElementById('set-badge').value;
+            }
+            if (title) {
+                title.style.color = primary;
+                title.innerText = document.getElementById('set-hero-title').value;
+            }
+            if (sub) {
+                sub.style.color = muted;
+                sub.innerText = document.getElementById('set-hero-sub').value;
+            }
+            if (cta) {
+                cta.style.background = primary;
+                cta.style.color = surface;
+                cta.innerText = document.getElementById('set-cta').value;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTab = localStorage.getItem('admin_active_tab_{{ boutique.slug }}') || 'dashboard';
+            switchTab(savedTab);
+            updateLivePreview();
+
+            function updateTime() {
+                const el = document.getElementById('live-time');
+                if (!el) return;
+                el.innerText = new Date().toLocaleString('en-IN', {
+                    weekday: 'short', month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                });
+            }
+            setInterval(updateTime, 10000);
+            updateTime();
+        });
+    </script>
+</body>
+</html>
